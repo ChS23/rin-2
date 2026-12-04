@@ -49,13 +49,18 @@ def _tally(meta: dict) -> tuple[int, int]:
 
 
 def _chat_text(meta: dict, closed_note: str = "") -> str:
+    """Пост в рамке, под ним — отдельный блок голосования, чтобы его было видно сразу."""
     up, down = _tally(meta)
-    head = (f"Черновик поста для «Альянса разработчиков» · раунд {meta['round']} из {MAX_ROUNDS}\n"
-            f"Голосуем до {store.fmt_ts(meta['vote_until'])}: нужно {VOTES_NEEDED} «за» и больше «за», чем «против». "
-            "Замечания пишите сюда — перепишу.")
+    line = "━━━━━━━━━━━━━━"
     if closed_note:
-        head = closed_note
-    return f"{head}\n\n{vk.signed(meta['text'])}\n\nЗа: {up} · Против: {down}"
+        vote = f"🗳 {closed_note}"
+    else:
+        vote = (f"🗳 ГОЛОСОВАНИЕ · раунд {meta['round']} из {MAX_ROUNDS} · до {store.fmt_ts(meta['vote_until'])}\n"
+                f"За: {up} из {VOTES_NEEDED} · Против: {down}\n"
+                f"Жмите кнопки ниже. Нужно {VOTES_NEEDED} «за» и больше «за», чем «против». "
+                "Замечания пишите в беседу — перепишу.")
+    return (f"📝 Черновик поста для «Альянса разработчиков»\n{line}\n\n"
+            f"{vk.signed(meta['text'])}\n\n{line}\n{vote}")
 
 
 def _vote_kb(meta: dict) -> str:
