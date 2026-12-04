@@ -13,7 +13,7 @@
 # время и сообщение. Раньше промпт начинался со «Сейчас: ЧЧ:ММ», и префикс ломался каждую
 # минуту (21% кэша за 38 дней). Факты о собеседнике, время и сообщение в конце — recency.
 BLOCK_ORDER = [
-    "self_state", "episodes", "community", "participants", "chat_context",
+    "self_state", "episodes", "opinions", "community", "participants", "chat_context",
     "user_facts", "gap", "situation", "message",
 ]
 
@@ -56,6 +56,13 @@ def _block(name: str, ctx: dict) -> str | None:
             return None
         return ("Ваши реальные внутряки (можешь ненавязчиво сослаться к месту; НЕ выдумывай новых):\n"
                 + "\n".join(f"- {e}" for e in eps))
+
+    if name == "opinions":
+        ops = ctx.get("opinions") or []
+        if not ops:
+            return None
+        return ("Что беседа ответила в твоих опросах (реальные итоги, можешь опираться):\n"
+                + "\n".join(f"- {o}" for o in ops))
 
     if name == "user_facts":
         facts = ctx.get("user_facts") or []

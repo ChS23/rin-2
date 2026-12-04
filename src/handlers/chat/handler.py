@@ -389,6 +389,8 @@ async def chat_with_rin(message: Message, by_name: bool = False):
     days_since = await get_days_since(message.from_id)
     gap_days = await get_rin_gap_days()
     episodes = await get_episodes()
+    from src.handlers.editorial.polls import get_opinions
+    opinions = await get_opinions()
 
     # Фильтруем память — только участники из последних сообщений
     recent_messages = await rdb.lrange(f"rin:chat:{message.peer_id}:history", -30, -1)
@@ -433,6 +435,7 @@ async def chat_with_rin(message: Message, by_name: bool = False):
         "days_since_user": days_since,
         "self_state": self_state_personal,
         "episodes": episodes,
+        "opinions": opinions,
         "user_facts": user_facts,
         "participants_memory": relevant_memory or None,
         "community": community or None,

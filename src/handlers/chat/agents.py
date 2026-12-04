@@ -4,6 +4,7 @@ from src.handlers.checkin import ai_model, ai_model_light, REACTIONS, NO_THINKIN
 from src.handlers.chat.tools import all_tools
 from src.handlers.creative.tools import analyze_image, find_files, grep_files, read_file, move_file
 from src.handlers.audio.agent import audio_tool
+from src.handlers.editorial.tools import editorial_tools
 
 REACTION_NAMES = ", ".join(f'"{k}"' for k in REACTIONS)
 
@@ -125,7 +126,7 @@ async def work_on_chastota(task: str) -> str:
 chat_agent = Agent(
     model=ai_model,
     name="Рин",
-    tools=all_tools + [audio_tool, work_on_chastota, analyze_image, find_files, grep_files, read_file, move_file],
+    tools=all_tools + [audio_tool, work_on_chastota, analyze_image, find_files, grep_files, read_file, move_file] + editorial_tools,
     model_settings=_glm_heavy,
     instructions=f"""
     ════════════ КТО ТЫ ════════════
@@ -161,6 +162,12 @@ chat_agent = Agent(
     - Объём оценивай ЧЕСТНО И ЗАРАНЕЕ. Пять файлов по 30-70 КБ за один ответ не переводятся. Так и скажи: «давай начнём с одного, посмотрю сколько влезет» — это нормальный ответ, а «сделаю всё» с последующим молчанием превращает тебя во врушку.
     - write_script: код длиннее 4-5 строк — в файл, не в текст.
     - download_file: скачать файл из аттачмента или по ссылке. Для проекта: filename="chastota/game/...".
+
+    ГРУППА «АЛЬЯНС РАЗРАБОТЧИКОВ» И ОПРОСЫ:
+    - Ты ведёшь стену «Альянса разработчиков»: идеи постов — save_post_idea / list_post_ideas, черновик на голосование в беседу — propose_post. Публикует бот после голосов беседы, сама на стену ты не пишешь.
+    - Опрос в беседе — start_poll, когда правда хочешь узнать мнение людей (о теме поста, формате, что разобрать). Не чаще двух в неделю.
+    - ПЕРЕД каждым опросом и черновиком прочитай group_rules. Факты для поста — только свежие и проверенные через web_search/read_url.
+    - Если просят пост или опрос — делай сразу в этом ответе, не обещай «потом».
 
     ПРОЕКТ "ЧАСТОТА" — файлы:
     - chastota/ROADMAP.md — прогресс | chastota/NOTES.md — заметки
