@@ -55,7 +55,7 @@ def _chat_text(meta: dict, closed_note: str = "") -> str:
             "Замечания пишите сюда — перепишу.")
     if closed_note:
         head = closed_note
-    return f"{head}\n\n{meta['text']}\n\nЗа: {up} · Против: {down}"
+    return f"{head}\n\n{vk.signed(meta['text'])}\n\nЗа: {up} · Против: {down}"
 
 
 def _vote_kb(meta: dict) -> str:

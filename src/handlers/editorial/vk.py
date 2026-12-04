@@ -21,6 +21,14 @@ DA_GROUP_ID = int(os.getenv("DA_GROUP_ID", "195811361"))
 DA_TOKEN = os.getenv("DA_VK_TOKEN", "")
 da_api = API(token=DA_TOKEN) if DA_TOKEN else None
 
+# Подпись под каждым постом на стене: ссылка на сообщество Рин (club204871130 = @rinchan_bot).
+SIGNATURE = os.getenv("EDITORIAL_SIGNATURE", "Редактор — [club204871130|@rinchan_bot]")
+
+
+def signed(text: str) -> str:
+    return f"{text.rstrip()}\n\n{SIGNATURE}" if SIGNATURE else text
+
+
 ADMIN_IDS = [int(x) for x in os.getenv("EDITORIAL_ADMIN_IDS", "326129427").split(",") if x.strip()]
 
 
@@ -95,6 +103,6 @@ async def publish_to_wall(text: str, cover: bytes | None, with_cover: bool = Tru
     attachments = None
     if with_cover and cover:
         attachments = [await PhotoMessageUploader(da_api).upload(file_source=cover)]
-    resp = await da_api.wall.post(owner_id=-DA_GROUP_ID, from_group=True, message=text,
+    resp = await da_api.wall.post(owner_id=-DA_GROUP_ID, from_group=True, message=signed(text),
                                   attachments=attachments)
     return f"https://vk.com/wall-{DA_GROUP_ID}_{resp.post_id}"
