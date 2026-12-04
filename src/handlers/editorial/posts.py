@@ -25,6 +25,22 @@ MAX_ROUNDS = 2
 VOTE_HOURS = 48
 VETO_MINUTES = 30
 COOLDOWN_HOURS = 24
+MAX_POSTS_PER_WEEK = 2      # постов на стене за любые 7 дней
+MIN_GAP_HOURS = 48          # минимум между публикациями
+
+
+def next_slot() -> float | None:
+    """Когда можно выносить следующий черновик по лимиту стены. None — уже можно."""
+    times = store.published_times()
+    now = store.ts()
+    waits = []
+    if times:
+        waits.append(times[0] + MIN_GAP_HOURS * 3600)
+    week = [t for t in times if t > now - 7 * 86400]
+    if len(week) >= MAX_POSTS_PER_WEEK:
+        waits.append(sorted(week)[len(week) - MAX_POSTS_PER_WEEK] + 7 * 86400)
+    slot = max(waits) if waits else 0
+    return slot if slot > now else None
 
 
 def _tally(meta: dict) -> tuple[int, int]:
@@ -90,6 +106,11 @@ async def propose(text: str, cover_template: str, cover_title: str, cover_subtit
         if last and store.ts() - float(last) < COOLDOWN_HOURS * 3600:
             problems.append(f"новый черновик можно выносить не чаще раза в {COOLDOWN_HOURS} ч "
                             f"(следующий — после {store.fmt_ts(float(last) + COOLDOWN_HOURS * 3600)})")
+    slot = next_slot()
+    if slot:
+        problems.append(f"на стене уже хватает постов: не больше {MAX_POSTS_PER_WEEK} в неделю и не чаще раза в "
+                        f"{MIN_GAP_HOURS // 24} дня. Следующий черновик можно выносить после {store.fmt_ts(slot)} — "
+                        "а пока запиши идею через save_post_idea")
     if store.drafts_with_status("voting", "approved", "publish_failed"):
         problems.append("в беседе уже есть черновик на голосовании или перед публикацией — дождись итога")
 

@@ -162,6 +162,17 @@ def drafts_with_status(*statuses: str) -> list[dict]:
     return sorted(out, key=lambda m: m.get("created", 0))
 
 
+def published_times() -> list[float]:
+    """Когда выходили посты (по убыванию)."""
+    ensure_dirs()
+    out = []
+    for d in PUBLISHED.iterdir():
+        m = load_draft(d.name)
+        if m and m.get("published_at"):
+            out.append(float(m["published_at"]))
+    return sorted(out, reverse=True)
+
+
 def published_titles(n: int = 15) -> list[str]:
     ensure_dirs()
     items = []

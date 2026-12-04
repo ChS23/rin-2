@@ -109,6 +109,9 @@ async def editorial_session():
     if store.drafts_with_status("voting", "approved", "publish_failed"):
         await logger.ainfo("Редакция: смена пропущена — черновик ещё на голосовании")
         return
+    if posts.next_slot():
+        await logger.ainfo("Редакция: смена пропущена — лимит постов на неделю")
+        return
     revise = store.drafts_with_status("revise")
     opinions = await polls.get_opinions()
     extra = ""
