@@ -22,10 +22,10 @@ MAX_PER_WEEK = 2
 
 def _render(poll: dict, counts: list[int], closed: bool = False) -> str:
     total = sum(counts)
-    head = ("Опрос закрыт" if closed else f"Опрос · до {store.fmt_ts(poll['ends_at'])}")
+    head = ("Опрос закрыт" if closed else f"Опрос до {store.fmt_ts(poll['ends_at'])}")
     lines = [f"{head}\n\n{poll['question']}\n"]
     for i, opt in enumerate(poll["options"]):
-        lines.append(f"{i + 1}) {opt} — {counts[i]}")
+        lines.append(f"{i + 1}) {opt}: {counts[i]}")
     lines.append(f"\nГолосов: {total}" + ("" if closed else ". Голос можно поменять."))
     return "\n".join(lines)
 
@@ -100,7 +100,7 @@ async def on_vote(pid: str, option: int, user_id: int) -> str:
 def _summary(poll: dict, counts: list[int]) -> str:
     total = sum(counts)
     pairs = sorted(zip(poll["options"], counts), key=lambda x: -x[1])
-    res = ", ".join(f"{o} — {c}" for o, c in pairs)
+    res = ", ".join(f"{o}: {c}" for o, c in pairs)
     return f"{store.now().strftime('%d.%m')} «{poll['question']}»: {res} (всего {total})"
 
 

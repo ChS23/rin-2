@@ -83,6 +83,7 @@ ANTI_AI = """
 - Без «эксперты считают» и «исследования показывают» без ссылки.
 - Последний абзац не пересказывает первый.
 - Перечитай вслух: где споткнулась бы — перепиши.
+- Длинное тире — главный признак нейротекста. В посте максимум одно, в опросе ни одного: вместо него точка, запятая, двоеточие или скобки. Точки-разделители «·» и «•» не ставь вовсе.
 """.strip()
 
 
@@ -138,6 +139,23 @@ def _sentences(text: str) -> list[str]:
     return [s.strip() for s in _RE_SENT.findall(body) if _RE_WORD.search(s)]
 
 
+_RE_DASH = re.compile(r"[—–]|\s-\s")
+_RE_MIDDOT = re.compile(r"[·•]")
+
+
+def _dashes(text: str, limit: int) -> list[str]:
+    """Длинные тире (и « - » вместо них) сверх лимита и точки-разделители."""
+    out = []
+    n = len(_RE_DASH.findall(_RE_URL.sub("", text)))
+    if n > limit:
+        out.append(f"тире {n}: это главный признак нейротекста, "
+                   + ("оставь максимум одно" if limit else "убери все")
+                   + " (вместо него точка, запятая, двоеточие или скобки)")
+    if _RE_MIDDOT.search(text):
+        out.append("точки-разделители «·» / «•»: убери, пиши обычным текстом")
+    return out
+
+
 def _common(text: str) -> list[str]:
     """Проверки, общие для поста и опроса."""
     problems = []
@@ -166,6 +184,7 @@ def check_post(text: str, sources: list[str] | None = None, needs_source: bool =
         problems.append(f"пост {n} знаков — слишком коротко для стены, нужно 300–900 (минимум 200)")
     if n > 1500:
         problems.append(f"пост {n} знаков — длинно, ужми до 300–900 (максимум 1500)")
+    problems += _dashes(text, limit=1)
     if text.count("!") > 1:
         problems.append(f"восклицательных знаков {text.count('!')}: оставь максимум один")
     tags = _RE_HASHTAG.findall(text)
@@ -199,6 +218,7 @@ BUTTON_MAX = 40  # лимит длины подписи кнопки ВК
 def check_poll(question: str, options: list[str], hours: float) -> list[str]:
     """Замечания к опросу. Пустой список — можно запускать."""
     problems = _common(question + "\n" + "\n".join(options))
+    problems += _dashes(question + "\n" + "\n".join(options), limit=0)
     q = question.strip()
     if not q:
         problems.append("пустой вопрос")

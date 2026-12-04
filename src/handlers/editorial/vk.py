@@ -22,7 +22,7 @@ DA_TOKEN = os.getenv("DA_VK_TOKEN", "")
 da_api = API(token=DA_TOKEN) if DA_TOKEN else None
 
 # Подпись под каждым постом на стене: ссылка на сообщество Рин (club204871130 = @rinchan_bot).
-SIGNATURE = os.getenv("EDITORIAL_SIGNATURE", "Редактор — [club204871130|@rinchan_bot]")
+SIGNATURE = os.getenv("EDITORIAL_SIGNATURE", "Редактор: [club204871130|@rinchan_bot]")
 
 
 def signed(text: str) -> str:

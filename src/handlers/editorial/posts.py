@@ -55,10 +55,10 @@ def _chat_text(meta: dict, closed_note: str = "") -> str:
     if closed_note:
         vote = f"🗳 {closed_note}"
     else:
-        vote = (f"🗳 ГОЛОСОВАНИЕ · раунд {meta['round']} из {MAX_ROUNDS} · до {store.fmt_ts(meta['vote_until'])}\n"
-                f"За: {up} из {VOTES_NEEDED} · Против: {down}\n"
-                f"Жмите кнопки ниже. Нужно {VOTES_NEEDED} «за» и больше «за», чем «против». "
-                "Замечания пишите в беседу — перепишу.")
+        vote = (f"🗳 Голосование, раунд {meta['round']} из {MAX_ROUNDS}, до {store.fmt_ts(meta['vote_until'])}\n"
+                f"За: {up} из {VOTES_NEEDED}. Против: {down}\n"
+                f"Жмите кнопки ниже. Чтобы пост вышел, нужно {VOTES_NEEDED} «за» и больше «за», чем «против». "
+                "Замечания пишите в беседу, я перепишу.")
     return (f"📝 Черновик поста для «Альянса разработчиков»\n{line}\n\n"
             f"{vk.signed(meta['text'])}\n\n{line}\n{vote}")
 
@@ -66,8 +66,8 @@ def _chat_text(meta: dict, closed_note: str = "") -> str:
 def _vote_kb(meta: dict) -> str:
     up, down = _tally(meta)
     d = meta["id"]
-    return vk.keyboard([[(f"За · {up}", {"cmd": "dv", "d": d, "v": 1}, "green"),
-                         (f"Против · {down}", {"cmd": "dv", "d": d, "v": -1}, "red")]])
+    return vk.keyboard([[(f"За ({up})", {"cmd": "dv", "d": d, "v": 1}, "green"),
+                         (f"Против ({down})", {"cmd": "dv", "d": d, "v": -1}, "red")]])
 
 
 def _admin_kb(meta: dict, failed: bool = False) -> str:
@@ -182,7 +182,7 @@ async def on_vote(draft_id: str, value: int, user_id: int) -> str:
             kb=_admin_kb(meta), attachment=meta.get("chat_photo"))
         store.save_draft(meta)
         _log("draft_approved", meta, up=up, down=down)
-        return "Голос учтён — черновик набрал голоса"
+        return "Голос учтён, черновик набрал голоса"
 
     store.save_draft(meta)
     await vk.edit(vk.CHAT_PEER_ID, meta.get("chat_cmid"), _chat_text(meta), kb=_vote_kb(meta),
@@ -254,11 +254,11 @@ async def tick() -> list[dict]:
         if meta["round"] < MAX_ROUNDS:
             meta["status"] = "revise"
             store.save_draft(meta)
-            note = f"Голосование закрыто: за {up}, против {down} — не хватило. Перепишу по замечаниям."
+            note = f"Голосование закрыто: за {up}, против {down}. Не хватило, перепишу по замечаниям."
             _log("round_failed", meta, up=up, down=down)
         else:
             await _reject(meta, f"не набрал голосов за {MAX_ROUNDS} раунда (последний: за {up}, против {down})")
-            note = f"Голосование закрыто: за {up}, против {down}. Это был второй раунд — черновик в архив."
+            note = f"Голосование закрыто: за {up}, против {down}. Это был второй раунд, черновик уходит в архив."
         await vk.edit(vk.CHAT_PEER_ID, meta.get("chat_cmid"), _chat_text(meta, note), kb=vk.EMPTY_KEYBOARD,
                       attachment=meta.get("chat_photo"))
         events.append({"draft": meta, "up": up, "down": down, "final": meta["round"] >= MAX_ROUNDS})
